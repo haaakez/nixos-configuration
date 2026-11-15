@@ -1,4 +1,4 @@
-# haakez's nixos config
+# my nixos config
 
 
 

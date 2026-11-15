@@ -166,6 +166,7 @@ programs.dconf.enable = true;
   ];
   
   environment.systemPackages = with pkgs; [
+      radmin-vpn-linux
       config.home-manager.users.haakez.gtk.theme.package
       git
       gcc

@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nix-flatpak.url = "github:gmodena/nix-flatpak";
+    radmin-vpn-linux = {
+      url = "github:baptisterajaut/radmin-vpn-linux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -39,6 +43,7 @@
         
         modules = [
           ./hosts/nixos/configuration.nix
+          { nixpkgs.overlays = [ inputs.radmin-vpn-linux.overlays.default ]; }
           nix-flatpak.nixosModules.nix-flatpak 
           home-manager.nixosModules.home-manager
           {

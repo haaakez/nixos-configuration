@@ -23,7 +23,7 @@ body {
     /* sizes */
     --gap: 12px; /* spacing between panels */
     --divider-thickness: 2px; /* thickness of unread messages divider and highlighted message borders */
-    --border-thickness: 2px; /* thickness of borders around main panels. DOES NOT AFFECT OTHER BORDERS */
+    --border-thickness: 0px; /* thickness of borders around main panels. DOES NOT AFFECT OTHER BORDERS */
     --border-hover-transition: 0.2s ease; /* transition for borders when hovered */
 
     /* animation/transition options */
@@ -76,7 +76,7 @@ body {
     --ascii-loader: system24; /* off: default, system24: use system24 ascii loader, cats: use cats loader */
 
     /* panel labels */
-    --panel-labels: on; /* off: default, on: add labels to panels */
+    --panel-labels: off; /* off: default, on: add labels to panels */
     --label-color: var(--text-muted); /* color of labels */
     --label-font-weight: 500; /* font weight of labels */
 }
@@ -158,4 +158,68 @@ body {
     --purple-3: oklch(79.523% 0.00009 271.152);
     --purple-4: oklch(77.944% 0.00009 271.152);
     --purple-5: oklch(74.443% 0.00008 271.152);
+}
+
+/* Keep the chat hidden behind settings. */
+.standardSidebarView__23e6b {
+    background: #000 !important;
+}
+
+/* Let the base background show through the main panel surfaces. */
+.guilds__5e434,
+.sidebarList__5e434,
+.panels__5e434,
+.chat_f75fb0 > .subtitleContainer_f75fb0,
+.chatContent_f75fb0,
+.container_c8ffbb,
+.content_f75fb0 > .membersWrap_c8ffbb {
+    background-color: transparent !important;
+}
+
+/* The separated chat and input have their own panel backgrounds. */
+#app-mount .messagesWrapper__36d07,
+#app-mount .channelTextArea_f75fb0 {
+    background-color: transparent !important;
+}
+
+/* Set the base window background to 70% opaque black. */
+.bg__960e4 {
+    background: rgb(0 0 0 / 70%) !important;
+}
+
+/* Keep the typing and slowmode strip transparent. */
+#app-mount .chatContent_f75fb0 .messagesWrapper__36d07::before,
+#app-mount .typing_b88801 {
+    background: transparent !important;
+}
+
+/* Clear nested typing indicator and chat form overlays as well. */
+#app-mount .typing_b88801 *,
+#app-mount .typing_b88801::before,
+#app-mount .typing_b88801::after,
+#app-mount .form_f75fb0::before,
+#app-mount .form_f75fb0::after {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Remove the separated-chat strip behind the typing and slowmode row. */
+#app-mount .chatContent_f75fb0:has(> .form_f75fb0 > .typing_b88801) .messagesWrapper__36d07::before {
+    display: none !important;
+}
+#app-mount .form_f75fb0,
+#app-mount .channelBottomBarArea_f75fb0 {
+    background: transparent !important;
+}
+
+/* Let the base background show through the Friends page panels. */
+#app-mount .container__133bf > .container__9293f,
+#app-mount .peopleColumn__133bf,
+#app-mount .nowPlayingColumn__133bf {
+    background: transparent !important;
+}
+
+/* Remove Discord's gradient behind the typing and slowmode row. */
+#app-mount .chatTypingGradientAtBottom__36d07 {
+    display: none !important;
 }
