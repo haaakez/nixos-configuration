@@ -15,7 +15,7 @@
 @define-color accent_color #98c379;
 
 window.background:not(#waybar), window.background:not(#waybar):backdrop {
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: #0d0d0d;
   background-image: none;
 }
 headerbar, .titlebar, toolbar, .sidebar, placessidebar,

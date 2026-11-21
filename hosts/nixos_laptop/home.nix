@@ -8,8 +8,10 @@
   home.stateVersion = "25.11";
   home.sessionPath = [ "$HOME/.local/bin" ];
 
+
 imports = [ 
     inputs.spicetify-nix.homeManagerModules.default
+    ../removable-drives-home.nix
   ];
 xdg.configFile = {
     "cava/config" = { source = ../../dotfiles/nixos_laptop/cava/config; force = true; };

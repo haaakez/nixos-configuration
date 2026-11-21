@@ -7,8 +7,18 @@
   home.stateVersion = "25.11";
   home.sessionPath = [ "$HOME/.local/bin" ];
 
+  home.activation.pinRecordings = config.lib.dag.entryAfter [ "writeBoundary" ] ''
+    bookmarks="$HOME/.config/gtk-3.0/bookmarks"
+    mkdir -p "$(dirname "$bookmarks")"
+    touch "$bookmarks"
+    if ! grep -q '^file:///home/haakez/recordings\($\| \)' "$bookmarks"; then
+      printf '%s\n' 'file:///home/haakez/recordings Recordings' >> "$bookmarks"
+    fi
+  '';
+
 imports = [ 
     inputs.spicetify-nix.homeManagerModules.default
+    ./hosts/removable-drives-home.nix
   ];
 xdg.configFile = {
     "waybar".source = ./dotfiles/nixos/waybar;
@@ -45,8 +55,8 @@ xdg.configFile = {
     };
   
 programs.firefox.profiles."haakez".settings = {
-    "widget.wayland.transparent-background" = true;
-    "widget.transparent-windows" = true;
+    "widget.wayland.transparent-background" = false;
+    "widget.transparent-windows" = false;
     "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     "gfx.webrender.all" = true;
   };
@@ -59,30 +69,31 @@ programs.firefox.profiles."haakez".settings = {
     }
 
     :root {
-      --lwt-accent-color: transparent !important;
-      --lwt-accent-color-inactive: transparent !important;
-      --toolbar-bgcolor: transparent !important;
-      --toolbar-background-color: transparent !important;
-      --panel-background: rgba(0, 0, 0, 0.7) !important;
+      --lwt-accent-color: #0d0d0d !important;
+      --lwt-accent-color-inactive: #0d0d0d !important;
+      --toolbar-bgcolor: #0d0d0d !important;
+      --toolbar-background-color: #0d0d0d !important;
+      --panel-background: #0d0d0d !important;
       --panel-color: #ffffff !important;
-      --sidebar-border-color: #141414 !important;
+      --sidebar-background-color: #0d0d0d !important;
+      --sidebar-border-color: #0d0d0d !important;
       color: #ffffff !important;
     }
 
     :root, window, body {
-      background: transparent !important;
+      background: #0d0d0d !important;
       appearance: none !important;
     }
 
     #navigator-toolbox, #sidebar-box, #sidebar-main {
-      background: rgba(0, 0, 0, 0.7) !important;
+      background: #0d0d0d !important;
       color: #ffffff !important;
       appearance: none !important;
     }
 
     #navigator-toolbox toolbar, #TabsToolbar, #nav-bar, #PersonalToolbar,
     .browser-toolbox-background {
-      background: transparent !important;
+      background: #0d0d0d !important;
       background-image: none !important;
       appearance: none !important;
     }
@@ -98,14 +109,23 @@ programs.firefox.profiles."haakez".settings = {
     }
 
     menupopup, panel, .panel-arrowcontent {
-      --panel-background: rgba(0, 0, 0, 0.7) !important;
+      --panel-background: #0d0d0d !important;
       --panel-color: #ffffff !important;
+    }
+  '';
+  home.file.".mozilla/firefox/9jokjkad.default/chrome/userContent.css".text = ''
+    @-moz-document url("about:home"), url("about:newtab"), url("about:blank") {
+      :root, body {
+        --newtab-background-color: #0d0d0d !important;
+        --newtab-background-color-secondary: #262626 !important;
+        background-color: #0d0d0d !important;
+      }
     }
   '';
   home.file.".mozilla/firefox/9jokjkad.default/user.js".text = ''
     user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
-    user_pref("widget.wayland.transparent-background", true);
-    user_pref("widget.transparent-windows", true);
+    user_pref("widget.wayland.transparent-background", false);
+    user_pref("widget.transparent-windows", false);
     user_pref("sidebar.revamp", true);
     user_pref("sidebar.verticalTabs", true);
     user_pref("sidebar.visibility", "always-show");
@@ -127,11 +147,11 @@ programs.spicetify =
             customColorScheme = {
               text = "ffffff";         
               subtext = "999999";      
-              main = "000000";        
-              sidebar = "000000";     
-              player = "000000";       
+              main = "0d0d0d";
+              sidebar = "0d0d0d";
+              player = "0d0d0d";
               card = "111111";         
-              shadow = "000000";       
+              shadow = "0d0d0d";
               selectedRow = "222222";   
               button = "ffffff";   
               buttonActive = "cccccc";

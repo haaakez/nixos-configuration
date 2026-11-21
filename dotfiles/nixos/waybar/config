@@ -1,66 +1,295 @@
-{
-    "layer": "top",
-    "position": "top",
-    "height": 30,
-    "spacing": 4,
-
-    "modules-left": [
-        "niri/workspaces"
-    ],
-    "modules-center": [
-        "clock"
-    ],
-    "modules-right": [
-    	  "tray",
-    	  "pulseaudio#microphone",
-        "niri/language",
-        "pulseaudio",
-        "custom/power",
-      
-    ],
-
-    "niri/workspaces": {
-        "format": "{index}",
-        "disable-scroll": true
+[
+    {
+        "layer": "top",
+        "position": "top",
+        "height": 30,
+        "spacing": 4,
+        "modules-left": [
+            "niri/workspaces",
+            "custom/windows"
+        ],
+        "modules-center": [
+            "clock"
+        ],
+        "modules-right": [
+            "tray",
+            "pulseaudio#microphone",
+            "niri/language",
+            "custom/mouse-battery",
+            "pulseaudio",
+            "custom/power"
+        ],
+        "niri/workspaces": {
+            "format": "{index}",
+            "disable-scroll": true
+        },
+        "custom/windows": {
+            "exec": "python3 -c 'import html, json, subprocess\n\ndef query(name):\n    return json.loads(subprocess.check_output([\"niri\", \"msg\", \"-j\", name], text=True))\n\ndef layout_order(window):\n    position = (window.get(\"layout\") or {}).get(\"pos_in_scrolling_layout\")\n    column, row = position if position is not None else (float(\"inf\"), float(\"inf\"))\n    return column, row, window[\"id\"]\n\ndef update():\n    workspaces = query(\"workspaces\")\n    workspace = next((w for w in workspaces if w[\"is_active\"] and w[\"output\"] == \"DP-2\"), None)\n    windows = sorted((w for w in query(\"windows\") if workspace and w[\"workspace_id\"] == workspace[\"id\"]), key=layout_order)\n    output = workspace[\"output\"] if workspace else None\n    outputs = query(\"outputs\")\n    logical = (outputs.get(output) or {}).get(\"logical\") or {}\n    width = logical.get(\"width\", 1920)\n    workspace_count = sum(w[\"output\"] == output for w in workspaces)\n    available = max(0, width / 2 - 100 - workspace_count * 40 - 24)\n    title_length = max(1, int((available / 9 - max(0, len(windows) - 1) * 2 - len(windows) * 2) / max(1, len(windows))))\n    titles = []\n    for window in windows:\n        title = window[\"title\"] or window[\"app_id\"] or \"~\"\n        title = html.escape(title if len(title) <= title_length else title[:title_length - 1] + \"…\")\n        marker = '\"'\"'<span foreground=\"#ffffff\">|</span>'\"'\"' if window[\"is_focused\"] else '\"'\"'|'\"'\"'\n        titles.append(marker + '\"'\"' '\"'\"' + title)\n    print(json.dumps({\"text\": \"  \".join(titles) or \"~\"}), flush=True)\n\nwith subprocess.Popen([\"niri\", \"msg\", \"-j\", \"event-stream\"], stdout=subprocess.PIPE, text=True) as events:\n    for event in events.stdout:\n        if any(name.startswith((\"Window\", \"Workspace\")) for name in json.loads(event)):\n            update()'",
+            "return-type": "json",
+            "restart-interval": 2,
+            "tooltip": false
+        },
+        "clock": {
+            "format": "{:%a, %b %d  %H:%M}",
+            "tooltip": false
+        },
+        "pulseaudio": {
+            "format": "vol: {volume}",
+            "format-muted": "mute",
+            "on-click": "pavucontrol"
+        },
+        "pulseaudio#microphone": {
+            "format": "{format_source}",
+            "format-source": "mic on",
+            "format-source-muted": "mic of",
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+            "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+            "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+            "scroll-step": 5
+        },
+        "custom/power": {
+            "format": "⏻",
+            "on-double-click": "systemctl poweroff",
+            "on-double-click-right": "systemctl reboot",
+            "tooltip": false
+        },
+        "battery": {
+            "states": {
+                "warning": 30,
+                "critical": 15
+            },
+            "format": "bat: {capacity}",
+            "format-charging": "bat: {capacity}+",
+            "format-plugged": "bat: {capacity}=",
+            "tooltip": false
+        },
+        "output": "DP-2",
+        "custom/mouse-battery": {
+            "exec": "for battery in /sys/class/power_supply/*; do\n    [ \"$(cat \"$battery/model_name\" 2>/dev/null)\" = \"G502 X PLUS\" ] || continue\n    if capacity=$(cat \"$battery/capacity\") && [ -n \"$capacity\" ]; then\n        case \"$(cat \"$battery/status\" 2>/dev/null)\" in\n            Charging) capacity=\"$capacity%+\" ;;\n            *) capacity=\"$capacity%\" ;;\n        esac\n        printf '%s\\n' \"$capacity\"\n        exit\n    fi\ndone\nprintf '%s\\n' '--' ",
+            "interval": 30,
+            "format": "mouse: {}",
+            "tooltip": false
+        }
     },
-
-    "clock": {
-        "format": "{:%a, %b %d  %H:%M}",
-        "tooltip": false
+    {
+        "layer": "top",
+        "position": "top",
+        "height": 30,
+        "spacing": 4,
+        "modules-left": [
+            "niri/workspaces",
+            "custom/windows"
+        ],
+        "modules-center": [
+            "clock"
+        ],
+        "modules-right": [
+            "tray",
+            "pulseaudio#microphone",
+            "niri/language",
+            "custom/mouse-battery",
+            "pulseaudio",
+            "custom/power"
+        ],
+        "niri/workspaces": {
+            "format": "{index}",
+            "disable-scroll": true
+        },
+        "custom/windows": {
+            "exec": "python3 -c 'import html, json, subprocess\n\ndef query(name):\n    return json.loads(subprocess.check_output([\"niri\", \"msg\", \"-j\", name], text=True))\n\ndef layout_order(window):\n    position = (window.get(\"layout\") or {}).get(\"pos_in_scrolling_layout\")\n    column, row = position if position is not None else (float(\"inf\"), float(\"inf\"))\n    return column, row, window[\"id\"]\n\ndef update():\n    workspaces = query(\"workspaces\")\n    workspace = next((w for w in workspaces if w[\"is_active\"] and w[\"output\"] == \"DP-3\"), None)\n    windows = sorted((w for w in query(\"windows\") if workspace and w[\"workspace_id\"] == workspace[\"id\"]), key=layout_order)\n    output = workspace[\"output\"] if workspace else None\n    outputs = query(\"outputs\")\n    logical = (outputs.get(output) or {}).get(\"logical\") or {}\n    width = logical.get(\"width\", 1920)\n    workspace_count = sum(w[\"output\"] == output for w in workspaces)\n    available = max(0, width / 2 - 100 - workspace_count * 40 - 24)\n    title_length = max(1, int((available / 9 - max(0, len(windows) - 1) * 2 - len(windows) * 2) / max(1, len(windows))))\n    titles = []\n    for window in windows:\n        title = window[\"title\"] or window[\"app_id\"] or \"~\"\n        title = html.escape(title if len(title) <= title_length else title[:title_length - 1] + \"…\")\n        marker = '\"'\"'<span foreground=\"#ffffff\">|</span>'\"'\"' if window[\"is_focused\"] else '\"'\"'|'\"'\"'\n        titles.append(marker + '\"'\"' '\"'\"' + title)\n    print(json.dumps({\"text\": \"  \".join(titles) or \"~\"}), flush=True)\n\nwith subprocess.Popen([\"niri\", \"msg\", \"-j\", \"event-stream\"], stdout=subprocess.PIPE, text=True) as events:\n    for event in events.stdout:\n        if any(name.startswith((\"Window\", \"Workspace\")) for name in json.loads(event)):\n            update()'",
+            "return-type": "json",
+            "restart-interval": 2,
+            "tooltip": false
+        },
+        "clock": {
+            "format": "{:%a, %b %d  %H:%M}",
+            "tooltip": false
+        },
+        "pulseaudio": {
+            "format": "vol: {volume}",
+            "format-muted": "mute",
+            "on-click": "pavucontrol"
+        },
+        "pulseaudio#microphone": {
+            "format": "{format_source}",
+            "format-source": "mic on",
+            "format-source-muted": "mic of",
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+            "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+            "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+            "scroll-step": 5
+        },
+        "custom/power": {
+            "format": "⏻",
+            "on-double-click": "systemctl poweroff",
+            "on-double-click-right": "systemctl reboot",
+            "tooltip": false
+        },
+        "battery": {
+            "states": {
+                "warning": 30,
+                "critical": 15
+            },
+            "format": "bat: {capacity}",
+            "format-charging": "bat: {capacity}+",
+            "format-plugged": "bat: {capacity}=",
+            "tooltip": false
+        },
+        "output": "DP-3",
+        "custom/mouse-battery": {
+            "exec": "for battery in /sys/class/power_supply/*; do\n    [ \"$(cat \"$battery/model_name\" 2>/dev/null)\" = \"G502 X PLUS\" ] || continue\n    if capacity=$(cat \"$battery/capacity\") && [ -n \"$capacity\" ]; then\n        case \"$(cat \"$battery/status\" 2>/dev/null)\" in\n            Charging) capacity=\"$capacity%+\" ;;\n            *) capacity=\"$capacity%\" ;;\n        esac\n        printf '%s\\n' \"$capacity\"\n        exit\n    fi\ndone\nprintf '%s\\n' '--' ",
+            "interval": 30,
+            "format": "mouse: {}",
+            "tooltip": false
+        }
     },
-
-
-    "pulseaudio": {
-        "format": "vol: {volume}",
-        "format-muted": "mute",
-        "on-click": "pavucontrol"
+    {
+        "layer": "top",
+        "position": "top",
+        "height": 30,
+        "spacing": 4,
+        "modules-left": [
+            "niri/workspaces",
+            "custom/windows"
+        ],
+        "modules-center": [
+            "clock"
+        ],
+        "modules-right": [
+            "tray",
+            "pulseaudio#microphone",
+            "niri/language",
+            "custom/mouse-battery",
+            "pulseaudio",
+            "custom/power"
+        ],
+        "niri/workspaces": {
+            "format": "{index}",
+            "disable-scroll": true
+        },
+        "custom/windows": {
+            "exec": "python3 -c 'import html, json, subprocess\n\ndef query(name):\n    return json.loads(subprocess.check_output([\"niri\", \"msg\", \"-j\", name], text=True))\n\ndef layout_order(window):\n    position = (window.get(\"layout\") or {}).get(\"pos_in_scrolling_layout\")\n    column, row = position if position is not None else (float(\"inf\"), float(\"inf\"))\n    return column, row, window[\"id\"]\n\ndef update():\n    workspaces = query(\"workspaces\")\n    workspace = next((w for w in workspaces if w[\"is_active\"] and w[\"output\"] == \"HDMI-A-1\"), None)\n    windows = sorted((w for w in query(\"windows\") if workspace and w[\"workspace_id\"] == workspace[\"id\"]), key=layout_order)\n    output = workspace[\"output\"] if workspace else None\n    outputs = query(\"outputs\")\n    logical = (outputs.get(output) or {}).get(\"logical\") or {}\n    width = logical.get(\"width\", 1920)\n    workspace_count = sum(w[\"output\"] == output for w in workspaces)\n    available = max(0, width / 2 - 100 - workspace_count * 40 - 24)\n    title_length = max(1, int((available / 9 - max(0, len(windows) - 1) * 2 - len(windows) * 2) / max(1, len(windows))))\n    titles = []\n    for window in windows:\n        title = window[\"title\"] or window[\"app_id\"] or \"~\"\n        title = html.escape(title if len(title) <= title_length else title[:title_length - 1] + \"…\")\n        marker = '\"'\"'<span foreground=\"#ffffff\">|</span>'\"'\"' if window[\"is_focused\"] else '\"'\"'|'\"'\"'\n        titles.append(marker + '\"'\"' '\"'\"' + title)\n    print(json.dumps({\"text\": \"  \".join(titles) or \"~\"}), flush=True)\n\nwith subprocess.Popen([\"niri\", \"msg\", \"-j\", \"event-stream\"], stdout=subprocess.PIPE, text=True) as events:\n    for event in events.stdout:\n        if any(name.startswith((\"Window\", \"Workspace\")) for name in json.loads(event)):\n            update()'",
+            "return-type": "json",
+            "restart-interval": 2,
+            "tooltip": false
+        },
+        "clock": {
+            "format": "{:%a, %b %d  %H:%M}",
+            "tooltip": false
+        },
+        "pulseaudio": {
+            "format": "vol: {volume}",
+            "format-muted": "mute",
+            "on-click": "pavucontrol"
+        },
+        "pulseaudio#microphone": {
+            "format": "{format_source}",
+            "format-source": "mic on",
+            "format-source-muted": "mic of",
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+            "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+            "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+            "scroll-step": 5
+        },
+        "custom/power": {
+            "format": "⏻",
+            "on-double-click": "systemctl poweroff",
+            "on-double-click-right": "systemctl reboot",
+            "tooltip": false
+        },
+        "battery": {
+            "states": {
+                "warning": 30,
+                "critical": 15
+            },
+            "format": "bat: {capacity}",
+            "format-charging": "bat: {capacity}+",
+            "format-plugged": "bat: {capacity}=",
+            "tooltip": false
+        },
+        "output": "HDMI-A-1",
+        "custom/mouse-battery": {
+            "exec": "for battery in /sys/class/power_supply/*; do\n    [ \"$(cat \"$battery/model_name\" 2>/dev/null)\" = \"G502 X PLUS\" ] || continue\n    if capacity=$(cat \"$battery/capacity\") && [ -n \"$capacity\" ]; then\n        case \"$(cat \"$battery/status\" 2>/dev/null)\" in\n            Charging) capacity=\"$capacity%+\" ;;\n            *) capacity=\"$capacity%\" ;;\n        esac\n        printf '%s\\n' \"$capacity\"\n        exit\n    fi\ndone\nprintf '%s\\n' '--' ",
+            "interval": 30,
+            "format": "mouse: {}",
+            "tooltip": false
+        }
     },
-
-    "pulseaudio#microphone": {
-        "format": "{format_source}",
-        "format-source": "mic on",
-        "format-source-muted": "mic of",
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-        "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
-        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
-        "scroll-step": 5
-    },
-    "custom/power": {
-        "format": "⏻",
-        "on-double-click": "systemctl poweroff",
-        "on-double-click-right": "systemctl reboot",
-        "tooltip": false
-    },
-    "battery": {
-    "states": {
-        "warning": 30,
-        "critical": 15
-    },
-    "format": "bat: {capacity}",
-    "format-charging": "bat: {capacity}+",
-    "format-plugged": "bat: {capacity}=",
-    "tooltip": false
+    {
+        "layer": "top",
+        "position": "top",
+        "height": 30,
+        "spacing": 4,
+        "modules-left": [
+            "niri/workspaces",
+            "custom/windows"
+        ],
+        "modules-center": [
+            "clock"
+        ],
+        "modules-right": [
+            "tray",
+            "pulseaudio#microphone",
+            "niri/language",
+            "custom/mouse-battery",
+            "pulseaudio",
+            "custom/power"
+        ],
+        "niri/workspaces": {
+            "format": "{index}",
+            "disable-scroll": true
+        },
+        "custom/windows": {
+            "exec": "python3 -c 'import html, json, subprocess\n\ndef query(name):\n    return json.loads(subprocess.check_output([\"niri\", \"msg\", \"-j\", name], text=True))\n\ndef layout_order(window):\n    position = (window.get(\"layout\") or {}).get(\"pos_in_scrolling_layout\")\n    column, row = position if position is not None else (float(\"inf\"), float(\"inf\"))\n    return column, row, window[\"id\"]\n\ndef update():\n    workspaces = query(\"workspaces\")\n    workspace = next((w for w in workspaces if w[\"is_focused\"]), None)\n    windows = sorted((w for w in query(\"windows\") if workspace and w[\"workspace_id\"] == workspace[\"id\"]), key=layout_order)\n    output = workspace[\"output\"] if workspace else None\n    outputs = query(\"outputs\")\n    logical = (outputs.get(output) or {}).get(\"logical\") or {}\n    width = logical.get(\"width\", 1920)\n    workspace_count = sum(w[\"output\"] == output for w in workspaces)\n    available = max(0, width / 2 - 100 - workspace_count * 40 - 24)\n    title_length = max(1, int((available / 9 - max(0, len(windows) - 1) * 2 - len(windows) * 2) / max(1, len(windows))))\n    titles = []\n    for window in windows:\n        title = window[\"title\"] or window[\"app_id\"] or \"~\"\n        title = html.escape(title if len(title) <= title_length else title[:title_length - 1] + \"…\")\n        marker = '\"'\"'<span foreground=\"#ffffff\">|</span>'\"'\"' if window[\"is_focused\"] else '\"'\"'|'\"'\"'\n        titles.append(marker + '\"'\"' '\"'\"' + title)\n    print(json.dumps({\"text\": \"  \".join(titles) or \"~\"}), flush=True)\n\nwith subprocess.Popen([\"niri\", \"msg\", \"-j\", \"event-stream\"], stdout=subprocess.PIPE, text=True) as events:\n    for event in events.stdout:\n        if any(name.startswith((\"Window\", \"Workspace\")) for name in json.loads(event)):\n            update()'",
+            "return-type": "json",
+            "restart-interval": 2,
+            "tooltip": false
+        },
+        "clock": {
+            "format": "{:%a, %b %d  %H:%M}",
+            "tooltip": false
+        },
+        "pulseaudio": {
+            "format": "vol: {volume}",
+            "format-muted": "mute",
+            "on-click": "pavucontrol"
+        },
+        "pulseaudio#microphone": {
+            "format": "{format_source}",
+            "format-source": "mic on",
+            "format-source-muted": "mic of",
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+            "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+            "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+            "scroll-step": 5
+        },
+        "custom/power": {
+            "format": "⏻",
+            "on-double-click": "systemctl poweroff",
+            "on-double-click-right": "systemctl reboot",
+            "tooltip": false
+        },
+        "battery": {
+            "states": {
+                "warning": 30,
+                "critical": 15
+            },
+            "format": "bat: {capacity}",
+            "format-charging": "bat: {capacity}+",
+            "format-plugged": "bat: {capacity}=",
+            "tooltip": false
+        },
+        "output": [
+            "!DP-2",
+            "!DP-3",
+            "!HDMI-A-1",
+            "*"
+        ],
+        "custom/mouse-battery": {
+            "exec": "for battery in /sys/class/power_supply/*; do\n    [ \"$(cat \"$battery/model_name\" 2>/dev/null)\" = \"G502 X PLUS\" ] || continue\n    if capacity=$(cat \"$battery/capacity\") && [ -n \"$capacity\" ]; then\n        case \"$(cat \"$battery/status\" 2>/dev/null)\" in\n            Charging) capacity=\"$capacity%+\" ;;\n            *) capacity=\"$capacity%\" ;;\n        esac\n        printf '%s\\n' \"$capacity\"\n        exit\n    fi\ndone\nprintf '%s\\n' '--' ",
+            "interval": 30,
+            "format": "mouse: {}",
+            "tooltip": false
+        }
     }
-}
-
-
+]

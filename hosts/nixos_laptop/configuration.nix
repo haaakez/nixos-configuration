@@ -28,7 +28,7 @@
   {
 
 
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ../removable-drives.nix ];
 
   services.tlp = {
     enable = true;

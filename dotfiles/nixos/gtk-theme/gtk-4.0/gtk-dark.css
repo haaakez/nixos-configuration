@@ -16,7 +16,7 @@
 @define-color theme_selected_fg_color #ffffff;
 
 window.background, window.background:backdrop {
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: #0d0d0d;
   background-image: none;
   color: #ffffff;
 }

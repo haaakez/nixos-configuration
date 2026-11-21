@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ../removable-drives.nix ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.gc = {

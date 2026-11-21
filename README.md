@@ -8,6 +8,12 @@ my nixos config built with home-manager, which uses niri as its compositor
 
 ![desktop preview](media/preview.gif)
 
+**current temporary style**
+
+i'm trying a flatter look on my desktop with solid dark gray backgrounds (`#0d0d0d`), no blur or shadows, and no gaps between windows. the first two images show the previous look, and its desktop dotfiles are in `dotfiles-legacy/nixos/`. the laptop still has its own setup.
+
+![current temporary style](media/current-temporary-style.png)
+
 ## system components
 
 - **OS:** NixOS
@@ -51,8 +57,11 @@ nixos-configuration/
 │       ├── cava/
 │       ├── vesktop-theme.css
 │       └── ...
+├── dotfiles-legacy/
+│   └── nixos/           # previous desktop dotfiles
 ├── Wallpapers/
 └── media/
+    └── current-temporary-style.png
 ```
 
 ### nix files
@@ -67,6 +76,8 @@ nixos-configuration/
 ### dotfiles
 
 both hosts have their own directories under `dotfiles/`, application settings are linked into `~/.config/` through home-manager
+
+`dotfiles-legacy/nixos/` is a copy of the desktop dotfiles from before the temporary style. home-manager still uses `dotfiles/nixos/` for the desktop.
 
 - **`niri/`** - window layout, rules, binds
 - **`waybar/`** - the waybar config

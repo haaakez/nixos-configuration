@@ -97,7 +97,7 @@ body {
     --bg-1: oklch(31% 0 0); /* dark buttons when clicked */
     --bg-2: oklch(27% 0 0); /* dark buttons */
     --bg-3: oklch(23% 0 0); /* spacing, secondary elements */
-    --bg-4: oklch(0% 0 0 / 0.5); /* main background color */
+    --bg-4: #0d0d0d; /* main background color */
     --hover: oklch(54% 0 0 / 0.1); /* channels and buttons when hovered */
     --active: oklch(54% 0 0 / 0.2); /* channels and buttons when clicked or selected */
     --active-2: oklch(54% 0 0 / 0.3); /* extra state for transparent buttons */
@@ -162,7 +162,7 @@ body {
 
 /* Keep the chat hidden behind settings. */
 .standardSidebarView__23e6b {
-    background: #000 !important;
+    background: #0d0d0d !important;
 }
 
 /* Let the base background show through the main panel surfaces. */
@@ -182,9 +182,9 @@ body {
     background-color: transparent !important;
 }
 
-/* Set the base window background to 70% opaque black. */
+/* Set the base window background to solid dark gray. */
 .bg__960e4 {
-    background: rgb(0 0 0 / 70%) !important;
+    background: #0d0d0d !important;
 }
 
 /* Keep the typing and slowmode strip transparent. */
