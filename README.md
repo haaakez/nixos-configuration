@@ -9,7 +9,6 @@ my nixos config built with home-manager, which uses niri as its compositor
 ![desktop preview](media/preview.gif)
 
 **current temporary style**
-trying a flatter style rn
 
 ![current temporary style](media/current-temporary-style.png)
 
