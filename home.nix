@@ -190,7 +190,6 @@ programs.spicetify =
   home.packages = with pkgs; [
   	nodejs_24
     firefox
-    vesktop
     telegram-desktop
 
     mpv

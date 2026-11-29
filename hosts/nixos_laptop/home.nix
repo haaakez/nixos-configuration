@@ -165,7 +165,6 @@ programs.spicetify =
     };
   home.packages = with pkgs; [
   	nodejs_24
-    vesktop
     telegram-desktop
 
     mpv

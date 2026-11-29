@@ -3,12 +3,12 @@
 
 
 my nixos config built with home-manager, which uses niri as its compositor
-
+### the styling on the 2 screenshots below is in ```/dotfiles-legacy```!!
 ![desktop screenshot](media/screenshot.png)
 
 ![desktop preview](media/preview.gif)
 
-**current temporary style**
+### **current temporary style**
 
 ![current temporary style](media/current-temporary-style.png)
 
