@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, inputs, lib, ... }:
 	
 {
   home.username = "haakez";
@@ -6,15 +6,6 @@
   home.file.".vscode-oss/extensions/haakez.graphite-mono-1.0.0".source = ./dotfiles/nixos/vscodium-theme;
   home.stateVersion = "25.11";
   home.sessionPath = [ "$HOME/.local/bin" ];
-
-  home.activation.pinRecordings = config.lib.dag.entryAfter [ "writeBoundary" ] ''
-    bookmarks="$HOME/.config/gtk-3.0/bookmarks"
-    mkdir -p "$(dirname "$bookmarks")"
-    touch "$bookmarks"
-    if ! grep -q '^file:///home/haakez/recordings\($\| \)' "$bookmarks"; then
-      printf '%s\n' 'file:///home/haakez/recordings Recordings' >> "$bookmarks"
-    fi
-  '';
 
 imports = [ 
     inputs.spicetify-nix.homeManagerModules.default
@@ -49,8 +40,16 @@ xdg.configFile = {
         size = 11;
       };
       iconTheme = {
-        name = "Papirus-Dark"; # Or "Adwaita" if you prefer
-        package = (pkgs.papirus-icon-theme.override { color = "violet"; }).overrideAttrs { dontFixup = true; };
+        name = "Papirus-Dark";
+        package = (pkgs.papirus-icon-theme.override { color = "grey"; }).overrideAttrs {
+          dontFixup = true;
+          postPatch = ''
+            # Recolor only the gray folder variants, keeping Papirus aliases intact.
+            find Papirus Papirus-Dark -type f -path '*/places/*-grey*.svg' \
+              -exec sed -i -e 's/#8e8e8e/#b7aea0/g' -e 's/#727272/#8f8474/g' \
+                -e 's/#e4e4e4/#f2eee6/g' {} +
+          '';
+        };
       };
     };
   
@@ -172,6 +171,10 @@ programs.spicetify =
     home.file.".local/share/icons/Papirus-Dark".source = "${config.gtk.iconTheme.package}/share/icons/Papirus-Dark";
     home.file.".local/share/themes/Graphite-Mono".source = "${config.gtk.theme.package}/share/themes/Graphite-Mono";
     dconf.settings = {
+        "org/gnome/nautilus/preferences" = {
+          show-image-thumbnails = "always";
+          thumbnail-limit = lib.hm.gvariant.mkUint64 512;
+        };
         "org/gnome/desktop/interface" = {
           color-scheme = "prefer-dark";
         };
@@ -232,6 +235,7 @@ programs.spicetify =
     kdePackages.qt6ct
     libsForQt5.qt5ct
     gemini-cli
+    antigravity
 
 
     # 1. Microphone Toggle Script

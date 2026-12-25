@@ -11,6 +11,11 @@
   };
   services.printing.enable = true;
   services.printing.drivers = [ pkgs.cnijfilter2 ];
+  hardware.sane.enable = true;
+  environment.pathsToLink = [ "/share/nautilus-python/extensions" ];
+  programs.dconf.profiles.user.databases = [{
+    settings."com/github/stunkymonkey/nautilus-open-any-terminal".terminal = "kitty";
+  }];
 systemd.services.simple-input-overlay = {
   description = "Simple Input Overlay Event & MPRIS Server";
   wantedBy = [ "multi-user.target" ];
@@ -173,7 +178,63 @@ programs.dconf.enable = true;
       gpp
       fish
       python3
-      nautilus
+      sushi
+      eiciel
+      nautilus-open-any-terminal
+      (let
+        thumbnailers = runCommand "nautilus-thumbnailers" {} ''
+          mkdir -p "$out/share/thumbnailers"
+          for pkg in ${ffmpegthumbnailer} ${evince}; do
+            for file in "$pkg"/share/thumbnailers/*.thumbnailer; do
+              sed -E "s@^(TryExec|Exec)=([a-z])@\1=$pkg/bin/\2@;s/ -f$//" "$file" \
+                > "$out/share/thumbnailers/$(basename "$file")"
+            done
+          done
+        '';
+        imageConverter = stdenv.mkDerivation {
+          pname = "nautilus-image-converter";
+          version = "0.4.0";
+          src = builtins.fetchGit {
+            url = "https://gitlab.gnome.org/coreyberla/nautilus-image-converter.git";
+            rev = "e643b6328fb14605db0c298b937d6bf583fbaa55";
+            ref = "master";
+          };
+          nativeBuildInputs = [ meson ninja pkg-config gettext glib ];
+          buildInputs = [ gtk4 nautilus ];
+          postPatch = ''
+            substituteInPlace po/fr.po --replace-fail 'charset=' 'charset=UTF-8'
+            substituteInPlace meson.build \
+              --replace-fail "libnautilus_extension.get_pkgconfig_variable('extensiondir')" "get_option('prefix') / 'lib/nautilus/extensions-4'"
+            substituteInPlace src/nautilus-image-{rotator,resizer}.c \
+              --replace-fail /usr/bin/convert "${imagemagick}/bin/convert"
+          '';
+        };
+      in nautilus.overrideAttrs (old: {
+        version = "50.5";
+        src = fetchurl {
+          url = "https://download.gnome.org/sources/nautilus/50/nautilus-50.5.tar.xz";
+          hash = "sha256-hRL/YZxkBUYr58ZwCvlaUeMIYKsvJzqfl4xoGTfEctE=";
+        };
+        nativeBuildInputs = old.nativeBuildInputs ++ [ blueprint-compiler ];
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/resources/ui/nautilus-window.blp \
+            --replace-fail 'max-sidebar-width: 240;' 'max-sidebar-width: 220;'
+        '';
+        postInstall = (old.postInstall or "") + ''
+          ln -s ${nautilus-python}/lib/nautilus/extensions-4/*.so "$out/lib/nautilus/extensions-4/"
+          ln -s ${imageConverter}/lib/nautilus/extensions-4/*.so "$out/lib/nautilus/extensions-4/"
+          ln -s ${eiciel.nautilusExtension}/lib/nautilus/extensions-4/*.so "$out/lib/nautilus/extensions-4/"
+        '';
+        preFixup = old.preFixup + ''
+          gappsWrapperArgs+=(
+            --prefix XDG_DATA_DIRS : "${thumbnailers}/share"
+            --prefix PYTHONPATH : "${lib.makeSearchPath python3.sitePackages [ python3.pkgs.pyxdg python3.pkgs.pycairo ]}"
+            --prefix GI_TYPELIB_PATH : "$out/lib/girepository-1.0"
+            --prefix PATH : "${lib.makeBinPath [ ghostscript imagemagick meld ]}"
+          )
+        '';
+        buildInputs = old.buildInputs ++ [ gexiv2_0_16 libglycin libglycin-gtk4 ];
+      }))
       bubblewrap
     ];
 

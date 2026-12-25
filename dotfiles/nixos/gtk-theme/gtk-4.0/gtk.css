@@ -5,14 +5,14 @@
 @define-color headerbar_bg_color #000000;
 @define-color headerbar_fg_color #ffffff;
 @define-color card_bg_color #262626;
-@define-color accent_bg_color #426237;
+@define-color accent_bg_color #393939;
 @define-color accent_fg_color #ffffff;
-@define-color accent_color #98c379;
+@define-color accent_color #999999;
 @define-color theme_bg_color #000000;
 @define-color theme_fg_color #ffffff;
 @define-color theme_base_color #000000;
 @define-color theme_text_color #ffffff;
-@define-color theme_selected_bg_color #426237;
+@define-color theme_selected_bg_color #393939;
 @define-color theme_selected_fg_color #ffffff;
 
 window.background, window.background:backdrop {
@@ -21,17 +21,17 @@ window.background, window.background:backdrop {
   color: #ffffff;
 }
 headerbar, headerbar:backdrop, window.background .background {
-  background-color: transparent;
+  background-color: #0d0d0d;
   background-image: none;
   color: #ffffff;
 }
-button, entry, dropdown, popover contents {
+button, entry, dropdown {
   background-color: #262626;
   color: #ffffff;
 }
 button:hover { background-color: #585858; }
-selection { background-color: #426237; color: #ffffff; }
-progressbar progress, scale highlight, switch:checked { background-color: #98c379; }
+selection { background: #393939; color: #ffffff; }
+progressbar progress, scale highlight, switch:checked { background-color: #999999; }
 
 scale trough {
   min-height: 4px;
@@ -70,7 +70,7 @@ notebook > header {
   padding: 4px 8px;
 }
 notebook > header > tabs > tab:checked {
-  border-bottom: 2px solid #c678dd;
+  border-bottom: 2px solid #999999;
 }
 scale {
   margin: 4px 8px;
@@ -101,15 +101,59 @@ row.sidebar-row:hover, .navigation-sidebar row:hover {
   background: #262626;
 }
 row.sidebar-row:selected, .navigation-sidebar row:selected {
-  background: #426237;
+  background: #393939;
   color: #ffffff;
 }
 
 gridview > child:selected, gridview > child:selected:backdrop,
 listview > row:selected, listview > row:selected:backdrop,
-columnview row:selected, columnview row:selected:backdrop {
-  background-color: #426237;
+columnview row:selected, columnview row:selected:backdrop,
+.nautilus-list-view rubberband, .nautilus-grid-view rubberband {
+  background: #393939;
+  opacity: 1;
+  box-shadow: none;
   color: #ffffff;
-  outline: 1px solid #98c379;
-  outline-offset: -1px;
+  outline: none;
 }
+
+.nautilus-window, .nautilus-window *, popover > contents, dialog sheet { border-radius: 0; }
+.nautilus-window { --sidebar-border-color: transparent; --headerbar-shade-color: transparent; }
+.nautilus-window headerbar { box-shadow: none; padding: 5px 9px; min-height: 48px; }
+.nautilus-grid-view gridview { padding: 18px; border-spacing: 10px 6px; }
+.nautilus-grid-view .nautilus-view-cell { padding: 7px; }
+.nautilus-window .navigation-sidebar, .nautilus-window placessidebar { box-shadow: none; }
+popover > contents, popover > arrow, dialog sheet, window.background popover .background {
+  background: #262626;
+  color: #ffffff;
+  outline: none;
+}
+.nautilus-window .floating-bar, .nautilus-window .floating-bar:backdrop {
+  background: #262626;
+  color: #ffffff;
+  box-shadow: none;
+  opacity: 1;
+  padding: 5px 9px;
+  margin: 8px;
+}
+.nautilus-grid-view gridview rubberband, .nautilus-list-view listview rubberband,
+.nautilus-window rubberband {
+  background: rgba(180, 180, 180, 0.18);
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+:root {
+  --accent-bg-color: #393939;
+  --accent-fg-color: #ffffff;
+  --accent-color: #bcbcbc;
+}
+
+.nautilus-window .navigation-sidebar > separator {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-height: 8px;
+  margin: 0;
+}
+.nautilus-window .navigation-sidebar row { margin: 2px 6px; padding: 3px 6px; }
+.nautilus-window .navigation-sidebar row image { color: #ffffff; }
